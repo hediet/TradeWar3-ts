@@ -8,6 +8,7 @@ import { GAME } from '@/game/constants';
 import { Starfield } from '@/components/three/Starfield';
 import type { GameInfo } from '@/network/messages';
 import { playClick, resumeAudio } from '@/audio/sounds';
+import { VolumeSettings } from '@/components/ui/VolumeSettings';
 
 const containerStyle: React.CSSProperties = {
   position: 'relative',
@@ -350,6 +351,11 @@ export function MainMenu() {
           <color attach="background" args={['#050508']} />
           <Starfield />
         </Canvas>
+      </div>
+
+      {/* Volume settings in top right */}
+      <div style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 10 }}>
+        <VolumeSettings />
       </div>
 
       <div style={contentStyle}>

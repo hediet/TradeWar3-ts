@@ -6,6 +6,7 @@ import { PlayerList } from './PlayerList';
 import { playVictory, playDefeat, playClick, playPlaceUnit, playError } from '@/audio/sounds';
 import { canPlaceUnits } from '@/game/battle';
 import { gameClient } from '@/network/client';
+import { VolumeSettings } from './VolumeSettings';
 
 const overlayStyle: React.CSSProperties = {
   position: 'absolute',
@@ -116,6 +117,11 @@ export function GameOverlay() {
         aria-label="Repeat troop placement"
         tabIndex={-1}
       />
+
+      {/* Volume settings in top right */}
+      <div style={{ position: 'absolute', top: '16px', right: '16px', pointerEvents: 'auto' }}>
+        <VolumeSettings />
+      </div>
 
       <div style={interactiveStyle}>
         <StockPanel />

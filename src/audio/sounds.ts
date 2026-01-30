@@ -1,5 +1,7 @@
 // Sound effects using pre-generated MP3 files with preloading
 
+import { useUIStore } from '@/store/uiStore';
+
 const BASE_PATH = import.meta.env.BASE_URL;
 
 const SOUNDS = {
@@ -28,15 +30,23 @@ for (const [name, path] of Object.entries(SOUNDS)) {
   preloadedAudio.set(name as SoundName, audio);
 }
 
+// Get current SFX volume from store
+function getSfxVolume(): number {
+  return useUIStore.getState().sfxVolume;
+}
+
 // Play a sound by cloning the preloaded audio (instant playback)
-function playSound(name: SoundName, volume: number = 0.5): void {
+function playSound(name: SoundName, baseVolume: number = 0.5): void {
   const source = preloadedAudio.get(name);
   if (!source) return;
+
+  const sfxVolume = getSfxVolume();
+  if (sfxVolume === 0) return;
 
   try {
     // Clone the preloaded audio for overlapping sounds
     const audio = source.cloneNode(true) as HTMLAudioElement;
-    audio.volume = volume;
+    audio.volume = baseVolume * sfxVolume;
     audio.play().catch(() => {
       // Ignore autoplay errors
     });

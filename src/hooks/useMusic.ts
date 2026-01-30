@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useGameStore } from '@/store/gameStore';
+import { useUIStore } from '@/store/uiStore';
 import { getCountryOwner } from '@/game/battle';
 
 export type MusicTrack = 'menu' | 'game' | 'battle' | 'victory' | 'danger';
 
-const MUSIC_VOLUME = 0.7;
 const MUSIC_UPDATE_INTERVAL = 2000; // ms
 
 const BASE_PATH = import.meta.env.BASE_URL;
@@ -22,6 +22,7 @@ class MusicManager {
   private currentTrack: MusicTrack | null = null;
   private audio: HTMLAudioElement | null = null;
   private loaded: Map<MusicTrack, HTMLAudioElement> = new Map();
+  private volume: number = 0.7;
 
   private getAudio(track: MusicTrack): HTMLAudioElement | null {
     if (this.loaded.has(track)) {
@@ -31,7 +32,7 @@ class MusicManager {
     try {
       const audio = new Audio(MUSIC_PATHS[track]);
       audio.loop = true;
-      audio.volume = MUSIC_VOLUME;
+      audio.volume = this.volume;
       this.loaded.set(track, audio);
       return audio;
     } catch (e) {
@@ -52,6 +53,7 @@ class MusicManager {
 
     const newAudio = this.getAudio(track);
     if (newAudio) {
+      newAudio.volume = this.volume;
       newAudio.play().catch(() => {
         // Audio autoplay blocked - user hasn't interacted yet
       });
@@ -69,13 +71,29 @@ class MusicManager {
   }
 
   setVolume(volume: number): void {
+    this.volume = volume;
     this.loaded.forEach((audio) => {
       audio.volume = volume;
     });
+    if (this.audio) {
+      this.audio.volume = volume;
+    }
+  }
+
+  getVolume(): number {
+    return this.volume;
   }
 }
 
 const musicManager = new MusicManager();
+
+// Subscribe to volume changes from store
+useUIStore.subscribe((state) => {
+  musicManager.setVolume(state.musicVolume);
+});
+
+// Initialize with stored volume
+musicManager.setVolume(useUIStore.getState().musicVolume);
 
 export function useMusic() {
   const gameState = useGameStore((s) => s.gameState);

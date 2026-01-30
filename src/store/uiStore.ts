@@ -25,6 +25,10 @@ interface UIStore {
   setIsHost: (isHost: boolean) => void;
   pingLatency: number | null;
   setPingLatency: (latency: number | null) => void;
+  musicVolume: number;
+  setMusicVolume: (volume: number) => void;
+  sfxVolume: number;
+  setSfxVolume: (volume: number) => void;
 }
 
 let particleId = 0;
@@ -42,6 +46,31 @@ function loadPlayerName(): string {
 function savePlayerName(name: string): void {
   try {
     localStorage.setItem('tradewar-commander-name', name);
+  } catch {
+    // Ignore localStorage errors
+  }
+}
+
+// Load volume setting from localStorage
+function loadVolume(key: string, defaultValue: number): number {
+  try {
+    const stored = localStorage.getItem(`tradewar-${key}`);
+    if (stored !== null) {
+      const value = parseFloat(stored);
+      if (!isNaN(value) && value >= 0 && value <= 1) {
+        return value;
+      }
+    }
+  } catch {
+    // Ignore localStorage errors
+  }
+  return defaultValue;
+}
+
+// Save volume setting to localStorage
+function saveVolume(key: string, value: number): void {
+  try {
+    localStorage.setItem(`tradewar-${key}`, value.toString());
   } catch {
     // Ignore localStorage errors
   }
@@ -86,4 +115,16 @@ export const useUIStore = create<UIStore>((set) => ({
     set((s) => ({
       battleParticles: s.battleParticles.filter((p) => p.id !== id),
     })),
+
+  musicVolume: loadVolume('music-volume', 0.7),
+  setMusicVolume: (volume) => {
+    saveVolume('music-volume', volume);
+    set({ musicVolume: volume });
+  },
+
+  sfxVolume: loadVolume('sfx-volume', 0.7),
+  setSfxVolume: (volume) => {
+    saveVolume('sfx-volume', volume);
+    set({ sfxVolume: volume });
+  },
 }));
